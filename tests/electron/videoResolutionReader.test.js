@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readVideoResolution } from '../../electron/videoResolutionReader.js';
+import { box, element, handlerBox, sizeField, UNKNOWN_SIZE } from '../fixtures/containerBytes.js';
 
 const MATROSKA_ID = {
   ebml: [0x1a, 0x45, 0xdf, 0xa3],
@@ -23,24 +24,8 @@ const MATROSKA_ID = {
 const DISPLAY_UNIT_CENTIMETRES = 1;
 const DISPLAY_UNIT_ASPECT_RATIO = 3;
 
-const UNKNOWN_SIZE = Buffer.from([0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff]);
 const VIDEO_TRACK_TYPE = 1;
 const AUDIO_TRACK_TYPE = 2;
-
-const sizeField = (size) => {
-  const bytes = Buffer.alloc(8);
-
-  bytes.writeBigUInt64BE(BigInt(size));
-  bytes[0] = 0x01;
-
-  return bytes;
-};
-
-const element = (id, ...contents) => {
-  const body = Buffer.concat(contents.map((content) => Buffer.from(content)));
-
-  return Buffer.concat([Buffer.from(id), sizeField(body.length), body]);
-};
 
 const unsignedBytes = (value) => {
   const bytes = Buffer.alloc(2);
@@ -85,16 +70,6 @@ const matroskaFile = (...segmentContents) =>
     ...segmentContents,
   ]);
 
-const box = (type, ...contents) => {
-  const body = Buffer.concat(contents);
-  const header = Buffer.alloc(8);
-
-  header.writeUInt32BE(body.length + 8);
-  header.write(type, 4, 'latin1');
-
-  return Buffer.concat([header, body]);
-};
-
 const largeSizeBox = (type, bodyLength) => {
   const header = Buffer.alloc(16);
 
@@ -123,14 +98,6 @@ const trackHeaderBox = (width, height, version = 0, isEnabled = true) => {
   body.writeUInt32BE(height * 65536, widthOffset + 4);
 
   return box('tkhd', body);
-};
-
-const handlerBox = (handlerType) => {
-  const body = Buffer.alloc(24);
-
-  body.write(handlerType, 8, 'latin1');
-
-  return box('hdlr', body);
 };
 
 const movieTrack = (handlerType, width, height, version, isEnabled) =>

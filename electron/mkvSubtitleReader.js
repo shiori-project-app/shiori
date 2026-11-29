@@ -9,6 +9,7 @@ import {
   readElementHeader,
   readElementSize,
   readUnsigned,
+  trackTypeOf,
 } from './ebml.js';
 
 const ELEMENT_IDS = {
@@ -16,7 +17,6 @@ const ELEMENT_IDS = {
   info: 0x1549a966,
   timecodeScale: 0x2ad7b1,
   trackNumber: 0xd7,
-  codecId: 0x86,
   codecPrivate: 0x63a2,
   language: 0x22b59c,
   name: 0x536e,
@@ -71,12 +71,11 @@ const compressionOf = (trackChildren) => {
 };
 
 const toSubtitleTrack = (trackChildren) => {
-  const trackType = findChild(trackChildren, ELEMENT_IDS.trackType);
   const codecId = findChild(trackChildren, ELEMENT_IDS.codecId)?.toString('utf8') ?? '';
 
   const number = findChild(trackChildren, ELEMENT_IDS.trackNumber);
 
-  if (!trackType || !number || readUnsigned(trackType) !== SUBTITLE_TRACK_TYPE) return null;
+  if (!number || trackTypeOf(trackChildren) !== SUBTITLE_TRACK_TYPE) return null;
   if (!codecId.startsWith(TEXT_CODEC_PREFIX)) return null;
 
   return {
