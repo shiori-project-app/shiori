@@ -2,6 +2,16 @@
 
 Every version of Shiori and what changed in it. The newest is first. The release notes on GitHub come from this file.
 
+## 1.2.0
+
+### Added
+
+- **No-sound warning:** some releases, often Amazon WEB-DLs marked EAC3, AC3, DDP or DTS, use Dolby or DTS audio that Shiori's player can't play, so they used to play silently. Now the episode pauses and tells you why, with buttons to open it in your own video player (which plays the sound), show it in its folder, or watch without sound. Releases with AAC audio, such as SubsPlease's, play as before.
+
+### Changed
+
+- **Electron 45.5.0:** Shiori runs on the latest Electron 45 release, which brings Chromium's newest fixes, and the subtitle renderer is up to date.
+
 ## 1.1.0
 
 ### Added
