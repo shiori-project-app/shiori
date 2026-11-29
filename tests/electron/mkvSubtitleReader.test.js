@@ -4,6 +4,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readMkvSubtitleTracks } from '../../electron/mkvSubtitleReader.js';
+import { element, UNKNOWN_SIZE } from '../fixtures/containerBytes.js';
 
 const ID = {
   ebml: [0x1a, 0x45, 0xdf, 0xa3],
@@ -32,28 +33,12 @@ const ID = {
   voidElement: [0xec],
 };
 
-const UNKNOWN_SIZE = Buffer.from([0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff]);
 const VIDEO_TRACK = 1;
 const VIDEO_TRACK_TYPE = 1;
 const SUBTITLE_TRACK_TYPE = 0x11;
 const ASS_TRACK = 3;
 const TEXT_TRACK = 4;
 const ASS_HEADER = '[Script Info]\nTitle: Test\n';
-
-const sizeField = (size) => {
-  const bytes = Buffer.alloc(8);
-
-  bytes.writeBigUInt64BE(BigInt(size));
-  bytes[0] = 0x01;
-
-  return bytes;
-};
-
-const element = (id, ...contents) => {
-  const body = Buffer.concat(contents.map((content) => Buffer.from(content)));
-
-  return Buffer.concat([Buffer.from(id), sizeField(body.length), body]);
-};
 
 const unknownSizeElement = (id, ...contents) =>
   Buffer.concat([Buffer.from(id), UNKNOWN_SIZE, ...contents.map((content) => Buffer.from(content))]);

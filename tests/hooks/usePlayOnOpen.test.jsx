@@ -6,22 +6,24 @@ import { usePlayOnOpen } from '@/hooks/usePlayOnOpen';
 
 const WATCH_PATH = '/watch/7/3';
 
-const PlayerStandIn = ({ play }) => {
+const PlayerStandIn = ({ play, canPlay }) => {
   const location = useLocation();
 
-  usePlayOnOpen(play);
+  usePlayOnOpen(play, canPlay);
 
   return <output>{JSON.stringify({ pathname: location.pathname, state: location.state })}</output>;
 };
 
+const playerTree = (state, play, canPlay) => (
+  <MemoryRouter initialEntries={[{ pathname: WATCH_PATH, state }]}>
+    <PlayerStandIn play={play} canPlay={canPlay} />
+  </MemoryRouter>
+);
+
 const openPlayer = (state) => {
   const play = vi.fn();
 
-  render(
-    <MemoryRouter initialEntries={[{ pathname: WATCH_PATH, state }]}>
-      <PlayerStandIn play={play} />
-    </MemoryRouter>,
-  );
+  render(playerTree(state, play, true));
 
   return play;
 };
@@ -43,5 +45,18 @@ describe('usePlayOnOpen', () => {
     openPlayer(PLAY_ON_OPEN);
 
     expect(currentLocation()).toEqual({ pathname: WATCH_PATH, state: null });
+  });
+
+  it('waits, keeping the request, until playing is allowed', () => {
+    const play = vi.fn();
+    const { rerender } = render(playerTree(PLAY_ON_OPEN, play, false));
+
+    expect(play).not.toHaveBeenCalled();
+    expect(currentLocation().state).toEqual(PLAY_ON_OPEN);
+
+    rerender(playerTree(PLAY_ON_OPEN, play, true));
+
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(currentLocation().state).toBeNull();
   });
 });

@@ -7,6 +7,7 @@ export const MATROSKA_IDS = {
   cluster: 0x1f43b675,
   trackEntry: 0xae,
   trackType: 0x83,
+  codecId: 0x86,
 };
 
 export const MAX_ELEMENT_HEADER_BYTES = 12;
@@ -74,3 +75,5 @@ export const childElements = (bytes) => {
 };
 
 export const findChild = (children, id) => children.find((child) => child.id === id)?.data;
+
+export const trackTypeOf = (trackChildren) => readUnsigned(findChild(trackChildren, MATROSKA_IDS.trackType) ?? []);

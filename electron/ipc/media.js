@@ -6,6 +6,7 @@ import { app, ipcMain, protocol, shell } from 'electron';
 import { parseByteRange, UNSATISFIABLE_RANGE } from '../../shared/byteRange.js';
 import { buildAss, buildCues } from '../../shared/subtitles.js';
 import { isVideoFileName } from '../../shared/videoFiles.js';
+import { readAudioCodecs } from '../audioCodecReader.js';
 import { folderUsage, writeFileAtomicallyAsync } from '../fileSystem.js';
 import { logError } from '../logger.js';
 import { readMkvSubtitleTracks } from '../mkvSubtitleReader.js';
@@ -170,6 +171,16 @@ const subtitlesFor = async (videoPath) => {
   return subtitleReadsInProgress.get(cacheKey);
 };
 
+const audioCodecsFor = async (relativePath) => {
+  try {
+    return await readAudioCodecs(resolveDownloadPath(relativePath));
+  } catch (error) {
+    logError(`Could not read the audio codecs of ${relativePath}`, error);
+
+    return [];
+  }
+};
+
 const openInDefaultPlayer = async (_event, relativePath) => {
   const videoPath = resolveDownloadPath(relativePath);
 
@@ -186,6 +197,7 @@ export const registerMediaHandlers = () => {
   ipcMain.handle('media:resolutions', (_event, relativePaths) =>
     videoResolutionsOf(relativePaths, resolveDownloadPath),
   );
+  ipcMain.handle('media:audio-codecs', (_event, relativePath) => audioCodecsFor(relativePath));
   ipcMain.handle('media:open-external', openInDefaultPlayer);
   pruneSubtitleCache().catch((error) => logError('Subtitle cache cleanup failed', error));
 };

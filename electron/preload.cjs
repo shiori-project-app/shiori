@@ -43,6 +43,7 @@ contextBridge.exposeInMainWorld('shiori', {
 
   getSubtitles: invokeChannel('media:subtitles'),
   getVideoResolutions: invokeChannel('media:resolutions'),
+  getAudioCodecs: invokeChannel('media:audio-codecs'),
   openExternally: invokeChannel('media:open-external'),
 
   saveExport: invokeChannel('backup:save'),

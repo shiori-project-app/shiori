@@ -53,6 +53,7 @@ export const showLibraryFile = callDesktop('showLibraryFile');
 
 export const getSubtitles = callDesktop('getSubtitles');
 export const getVideoResolutions = callDesktop('getVideoResolutions');
+export const getAudioCodecs = callDesktop('getAudioCodecs');
 export const openExternally = callDesktop('openExternally');
 
 export const saveExport = callDesktop('saveExport');

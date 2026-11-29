@@ -18,4 +18,5 @@
   - `scrollByWidthFraction` for rail arrows, which jumps when motion is reduced.
   - `systemPrefersReducedMotion` and `subscribeToSystemMotion`.
 - `updateStatus.js` exports `updateStatusText`, `updateAvailableMessage` and `updateReadyMessage`, the text shown for each app update phase.
+- `audioCodecs.js` exports `canPlayAudioCodec(codec, canPlayType)`, `unplayableAudioCodec(codecs, canPlayType)` (the first codec when no track can play, otherwise `null`) and `audioCodecName`. A codec it has no check for counts as playable, so it never warns without cause.
 - `player.js` exports `resumablePosition`, `playedPercent`, `trackLabel`, `isPlayerControlTarget`, skip button and notice labels, `segmentMarksGradient` for the seek-bar marks, and `describeSegments`.

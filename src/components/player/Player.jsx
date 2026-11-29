@@ -6,6 +6,7 @@ import { PictureInPictureNote } from '@/components/player/PictureInPictureNote';
 import { PlayerControls, VideoTimeContext } from '@/components/player/PlayerControls';
 import { SkipSegmentButton } from '@/components/player/SkipSegmentButton';
 import { TrackMenu } from '@/components/player/TrackMenu';
+import { UnplayableAudioNotice } from '@/components/player/UnplayableAudioNotice';
 import { PLAYER_IDLE_MS } from '@/config/app.config';
 import { useAudioTracks } from '@/hooks/useAudioTracks';
 import { useFullscreen } from '@/hooks/useFullscreen';
@@ -20,10 +21,13 @@ import { usePreferences } from '@/hooks/usePreferences';
 import { useSession } from '@/hooks/useSession';
 import { useSkipSegments } from '@/hooks/useSkipSegments';
 import { useSubtitles } from '@/hooks/useSubtitles';
+import { useUnplayableAudio } from '@/hooks/useUnplayableAudio';
 import { useVideoPlayer } from '@/hooks/useVideoPlayer';
 import { cx } from '@/utils/classNames';
 import { localVideoUrl } from '@/utils/media';
 import { isPlayerControlTarget } from '@/utils/player';
+
+const doNothing = () => {};
 
 export const Player = ({ series, episode, file, nextEpisode, nextReady, onStarted, onWatched }) => {
   const progress = usePlaybackProgress();
@@ -42,6 +46,7 @@ export const Player = ({ series, episode, file, nextEpisode, nextReady, onStarte
   const [isIdle, markActive] = useIdle(PLAYER_IDLE_MS);
   const { isFullscreen, toggleFullscreen } = useFullscreen(stageRef);
   const pictureInPicture = usePictureInPicture(videoRef);
+  const unplayableAudio = useUnplayableAudio(file, player);
 
   const skipSegments = useSkipSegments({
     malId: series.malId,
@@ -55,10 +60,11 @@ export const Player = ({ series, episode, file, nextEpisode, nextReady, onStarte
 
   usePlayerHotkeys({
     ...player,
+    toggle: unplayableAudio.canPlay ? player.toggle : player.pause,
     toggleFullscreen,
     toggleTheater,
     toggleSubtitles: subtitles.toggle,
-    togglePictureInPicture: pictureInPicture.toggle,
+    togglePictureInPicture: unplayableAudio.canPlay ? pictureInPicture.toggle : doNothing,
     skipSegment: skipSegments.skip,
   });
 
@@ -66,7 +72,7 @@ export const Player = ({ series, episode, file, nextEpisode, nextReady, onStarte
 
   const { play, seek, toggle } = player;
 
-  usePlayOnOpen(play);
+  usePlayOnOpen(play, unplayableAudio.canPlay);
   usePauseWhenHiddenToTray(videoRef, player.pause);
 
   const replay = useCallback(() => {
@@ -111,6 +117,15 @@ export const Player = ({ series, episode, file, nextEpisode, nextReady, onStarte
       )}
 
       {player.error && <PlaybackError file={file} />}
+
+      {!player.error && unplayableAudio.isNoticeShown && (
+        <UnplayableAudioNotice
+          file={file}
+          codec={unplayableAudio.codec}
+          onWatchWithoutSound={unplayableAudio.watchWithoutSound}
+        />
+      )}
+
       <SkipSegmentButton skipSegments={skipSegments} hasEnded={player.ended} />
 
       {isMenuOpen && <TrackMenu subtitles={subtitles} audio={audio} />}

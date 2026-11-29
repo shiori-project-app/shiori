@@ -15,7 +15,7 @@ Each entry lists the client functions, their channels and the handler file in `e
 - `loadOfflineLibrary`, `saveOfflineSeries`, `removeOfflineSeries` and `saveOfflineSkipTimes` use `offline:load`, `:save-series`, `:remove-series` and `:save-skip-times` in `offline.js`.
 - `getTorrentApp` and `openMagnet` use `torrent:app` and `torrent:open` in `torrents.js`.
 - `scanLibrary` and `showLibraryFile` use `library:scan` and `library:show` in `library.js`.
-- `getSubtitles`, `getVideoResolutions` and `openExternally` use `media:subtitles`, `media:resolutions` and `media:open-external` in `media.js`.
+- `getSubtitles`, `getVideoResolutions`, `getAudioCodecs` and `openExternally` use `media:subtitles`, `media:resolutions`, `media:audio-codecs` and `media:open-external` in `media.js`.
 - `saveExport`, `openBackup` and `autoBackup` use `backup:save`, `:open` and `:auto` in `backup.js`.
 - `readAniListResponse` and `saveAniListResponse` use `anilist-cache:read` and `:save` in `anilistCache.js`.
 - `getCacheUsage`, `clearSubtitleCache` and `clearAniListData` use `caches:usage`, `:clear-subtitles` and `:clear-anilist` in `caches.js`.
